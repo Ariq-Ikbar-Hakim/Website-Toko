@@ -5,5 +5,6 @@
 3. Website terbuka di http://localhost:3210. Tutup jendela hitamnya untuk mematikan.
 
 Mengubah isi: `src/joy-in-life/lib/products.ts` (produk) dan `src/joy-in-life/lib/content.ts` (ulasan dan tulisan).
-Setelah mengubah, hapus folder `.next` lalu buka lagi `Buka-Website.cmd`. Untuk melihat perubahan langsung, jalankan `npm run dev`.
+Setelah mengubah, tutup lalu buka lagi `Buka-Website.cmd`; perubahannya disiapkan otomatis.
+`npm run dev` atau `pnpm dev` hanya untuk mengedit. Dalam mode itu website terasa jauh lebih berat daripada aslinya.
 Cara mengganti gambar dan model 3D: `src/joy-in-life/assets/README.md`.

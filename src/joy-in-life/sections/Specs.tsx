@@ -36,7 +36,7 @@ export function Specs() {
   return (
     <section ref={root} id="specs" aria-labelledby="specs-title" className="joy-layer">
       <div ref={pin} className="flex h-svh flex-col justify-end px-(--gutter) pb-[max(36px,9svh)]">
-        <h2 id="specs-title" className="sr-only">What it is made of</h2>
+        <h2 id="specs-title" className="sr-only">Detail gantungan kunci</h2>
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(5,5,5,.96)_34%,transparent_68%)] lg:bg-[linear-gradient(100deg,rgba(5,5,5,.88)_18%,transparent_58%)]" />
         <ul data-list className="joy-display text-[clamp(1.7rem,min(4.3vw,7.4svh),4.6rem)] leading-[1.1]">
           {SPECS.map((s) => (

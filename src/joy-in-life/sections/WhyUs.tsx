@@ -1,10 +1,11 @@
 "use client";
 import { useRef } from "react";
+import { GoldChain } from "../components/GoldChain";
 import { ReasonIcon } from "../components/ReasonIcon";
 import { REASONS } from "../lib/content";
 import { gsap, useGSAP } from "../lib/gsap";
 
-/** Linimasa berbentuk rantai bola: rantainya turun mengikuti scroll, tiap alasan tergantung padanya. */
+/** Linimasa berbentuk rantai emas: rantainya turun mengikuti scroll, tiap alasan tergantung padanya. */
 export function WhyUs() {
   const root = useRef<HTMLElement>(null);
   useGSAP(() => {
@@ -21,9 +22,9 @@ export function WhyUs() {
 
   return (
     <section ref={root} id="why" aria-labelledby="why-title" className="joy-layer px-(--gutter) pt-[18svh] pb-[10svh]">
-      <h2 id="why-title" className="joy-display joy-h2 max-w-[11ch] max-lg:max-w-[9ch]">Why choose us</h2>
+      <h2 id="why-title" className="joy-display joy-h2 max-w-[11ch] max-lg:max-w-[9ch]">Kenapa pilih kami</h2>
       <ol data-list className="relative mt-[12svh] max-w-2xl">
-        <li aria-hidden role="presentation" data-chain className="joy-chain absolute inset-y-0 left-[33px]" />
+        <li aria-hidden role="presentation"><GoldChain stops="[data-tag]" /></li>
         {REASONS.map((r) => (
           <li key={r.title} data-reason className="relative flex gap-7 pb-[24svh] last:pb-10 lg:gap-10">
             <span data-tag className="grid size-19 shrink-0 origin-top place-items-center rounded-full border border-white/25 bg-[#161616] text-(--joy-accent)">

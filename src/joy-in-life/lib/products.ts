@@ -7,11 +7,10 @@ export type Product = {
   name: string;
   category: string;
   description: string;
-  /** Model 3D. Boleh diganti GLB buatan sendiri; ukuran dan posisinya disesuaikan otomatis. */
+  /** Model 3D penuh untuk gantungan utama. Ukuran dan posisinya disesuaikan otomatis. */
   model: string;
-  /** Gambar cetakan. Hanya dipakai bila GLB punya mesh Print_Front / Print_Back. */
-  front?: string;
-  back?: string;
+  /** Versi ringan, dipakai saat banyak gantungan tampil bersama. */
+  lite: string;
   /** Foto untuk kartu koleksi. */
   image: string;
   /** Warna cahaya saat produk disorot. */
@@ -19,23 +18,20 @@ export type Product = {
 };
 
 const BASE = "/joy-in-life";
-const files = (id: string) => ({
-  model: `${BASE}/models/${id}.glb`,
-  front: `${BASE}/art/${id}.webp`,
-  back: `${BASE}/art/${id}-back.webp`,
-  image: `${BASE}/shots/${id}.webp`,
-});
+const files = (id: string) => ({ model: `${BASE}/models/${id}.glb`, lite: `${BASE}/models/ringan/${id}.glb`, image: `${BASE}/shots/${id}.webp` });
 
+/** Produk pertama tampil di bagian pembuka dan penutup. */
 export const PRODUCTS: Product[] = [
-  { id: "maneki", name: "Lucky Mochi", category: "Lucky charms", description: "A round little cat with one paw up, ready to wave good things your way.", glow: "#ff5c5c", ...files("maneki") },
-  { id: "kitsu", name: "Kitsu", category: "Forest friends", description: "A fox in a teal scarf who has clearly just finished a very good snack.", glow: "#ff8a3c", ...files("kitsu") },
-  { id: "tsuki", name: "Moon Bunny", category: "Dreamy", description: "Sitting on a crescent moon, bow tie straight, up well past bedtime.", glow: "#a98bff", ...files("tsuki") },
-  { id: "pixel", name: "Player Slime", category: "Gamers", description: "Headset on, controller charged. Always up for one more round.", glow: "#54d6c4", ...files("pixel") },
-  { id: "koi", name: "Koi Drift", category: "Lucky charms", description: "Coral patches and flowing fins, made to swing from a bag strap.", glow: "#ff8f86", ...files("koi") },
-  { id: "oni", name: "Little Oni", category: "Anime style", description: "Small horns, one fang and a flower in her hair. Mostly harmless.", glow: "#7c5cf0", ...files("oni") },
+  { id: "ceri", name: "Ceri Merah", category: "Buah", description: "Sepasang ceri merah mengilap dengan daun hijau, ceri mungil, dan butiran putih bergaya mutiara.", glow: "#ff5c5c", ...files("ceri") },
+  { id: "sakura", name: "Kucing Sakura", category: "Kucing", description: "Kucing putih duduk tenang di lingkaran bunga sakura, ditemani kucing kecil merah muda.", glow: "#ff9fc0", ...files("sakura") },
+  { id: "lebah", name: "Bunga Matahari & Lebah", category: "Taman", description: "Bunga matahari, lebah, sarang madu, dan setoples madu dalam satu rangkaian yang ceria.", glow: "#ffb52e", ...files("lebah") },
+  { id: "laut", name: "Harta Laut", category: "Laut", description: "Lumba-lumba, gurita, dan kerang mengelilingi liontin bundar yang menyimpan suasana pantai.", glow: "#4cc4ee", ...files("laut") },
+  { id: "kupu", name: "Kupu-\u2060Kupu Tulip", category: "Taman", description: "Kupu-kupu hitam dan merah muda membawa tulip, lengkap dengan hati dan bunga kecil.", glow: "#f58ad6", ...files("kupu") },
+  { id: "kucingbunga", name: "Kucing Bunga", category: "Kucing", description: "Kucing putih bermotif bunga matahari, bersama kucing penuh hati dan lingkaran tulip.", glow: "#ffc46b", ...files("kucingbunga") },
+  { id: "cerihitam", name: "Ceri Hitam", category: "Buah", description: "Ceri hitam mengilap dengan rantai dan daun warna perak. Tampil manis dengan cara yang lebih tegas.", glow: "#b9c6e0", ...files("cerihitam") },
 ];
 
 export const STORES = {
-  joyInLife: { label: "Visit Joy In Life Store", href: "https://shopee.co.id/joyinlife.sby" },
-  bonekaMurah: { label: "Visit Boneka Murah Store", href: "https://shopee.co.id/bonekamurah.sby" },
+  joyInLife: { label: "Kunjungi Toko Joy In Life", href: "https://shopee.co.id/joy.il" },
+  bonekaMurah: { label: "Kunjungi Toko Boneka Murah", href: "https://shopee.co.id/bonekamurah.sby" },
 } as const;

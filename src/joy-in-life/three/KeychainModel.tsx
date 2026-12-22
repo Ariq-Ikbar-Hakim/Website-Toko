@@ -1,102 +1,71 @@
 "use client";
 import { useEffect, useMemo } from "react";
-import { useGLTF, useTexture } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import type { Product } from "../lib/products";
 
 export const DRACO_PATH = "/joy-in-life/draco/";
-/** Semua model disamakan: tinggi total 4,3 satuan, bagian bawah di y = -1,25. */
-const HEIGHT = 4.3;
-const BOTTOM = -1.25;
-/** Titik gantung untuk ayunan (kira-kira di ring). */
-export const PIVOT_Y = 2.9;
-const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==";
-
-function acrylicMaterial() {
-  const m = new THREE.MeshPhysicalMaterial({
-    color: "#0a0a0c", roughness: 0.04, metalness: 0,
-    clearcoat: 0.5, clearcoatRoughness: 0.03,
-    iridescence: 0.15, iridescenceIOR: 1.45, iridescenceThicknessMinimum: 160, iridescenceThicknessMaximum: 420,
-    specularIntensity: 1, ior: 1.49,
-    transparent: true, depthWrite: false, side: THREE.FrontSide,
-  });
-  // Akrilik bening hanya menambah pantulan cahaya, tidak menggelapkan yang di belakangnya.
-  // Jauh lebih ringan daripada "transmission" yang menggambar ulang adegan.
-  m.blending = THREE.CustomBlending;
-  m.blendSrc = THREE.OneFactor;
-  m.blendDst = THREE.OneFactor;
-  m.blendSrcAlpha = THREE.ZeroFactor;
-  m.blendDstAlpha = THREE.OneFactor;
-  // Tepi akrilik asli tampak menyala karena cahaya merambat di dalamnya.
-  m.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <emissivemap_fragment>",
-      `#include <emissivemap_fragment>
-       float rim = 1.0 - abs(dot(normalize(vViewPosition), normal));
-       totalEmissiveRadiance += vec3(0.82, 0.9, 1.0) * (0.018 + 0.42 * rim * rim);`,
-    ).replace(
-      "#include <opaque_fragment>",
-      // Muka datar cukup berkilap tipis supaya gambarnya selalu terbaca; tepinya tetap terang.
-      `outgoingLight *= 0.2 + 0.8 * smoothstep(0.15, 0.6, rim);
-       #include <opaque_fragment>`,
-    );
-  };
-  return m;
-}
-
-const printMaterial = (map: THREE.Texture) =>
-  new THREE.MeshPhysicalMaterial({
-    map, alphaTest: 0.5, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.15,
-    emissive: "#ffffff", emissiveMap: map, emissiveIntensity: 0.2,
-  });
+/** Semua model disamakan: tinggi 4,3 satuan dengan titik tengah di (0, 0). */
+export const HEIGHT = 4.3;
+/** Titik gantung untuk ayunan (bagian atas ring). */
+export const PIVOT_Y = 2;
 
 /**
- * Memuat satu gantungan kunci. Mesh bernama Print_Front, Print_Back, Acrylic, dan Metal
- * mendapat material khusus; GLB lain dipakai apa adanya dengan material bawaannya.
+ * "transmission" menggambar ulang seluruh adegan dan membuat kanvas transparan tampak hitam,
+ * jadi bahan bening diganti lapisan tipis yang tetap memantulkan cahaya.
  */
-export function KeychainModel({ product }: { product: Product }) {
-  const { scene } = useGLTF(product.model, DRACO_PATH);
-  const [front, back] = useTexture([product.front ?? BLANK, product.back ?? product.front ?? BLANK]);
+function lighten(material: THREE.Material) {
+  if (!(material instanceof THREE.MeshPhysicalMaterial) || material.transmission === 0) return;
+  material.transmission = 0;
+  material.transparent = true;
+  material.opacity = 0.16;
+  material.depthWrite = false;
+}
 
-  const { object, materials } = useMemo(() => {
+/**
+ * Logam datar yang memantulkan lampu studio bisa puluhan kali lebih terang dari putih.
+ * Terangnya dibatasi tanpa mengubah warna, jadi emas tetap emas dan tidak menyilaukan.
+ */
+function limitGlare(shader: { fragmentShader: string }) {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    "#include <opaque_fragment>",
+    `outgoingLight *= min(1.0, 1.35 / max(max(outgoingLight.r, outgoingLight.g), max(outgoingLight.b, 0.001)));
+     #include <opaque_fragment>`,
+  );
+}
+
+function prepare(material: THREE.Material) {
+  lighten(material);
+  material.onBeforeCompile = limitGlare;
+}
+
+/** Memuat satu gantungan kunci. GLB dipakai dengan material bawaannya; depan menghadap +Z, ring di atas. */
+export function KeychainModel({ url }: { url: string }) {
+  const { scene } = useGLTF(url, DRACO_PATH);
+  const gl = useThree((s) => s.gl);
+  const camera = useThree((s) => s.camera);
+  const world = useThree((s) => s.scene);
+  const object = useMemo(() => {
     const object = scene.clone(true);
-    const b = new THREE.Box3().setFromObject(object);
-    const scale = HEIGHT / (b.max.y - b.min.y);
+    const box = new THREE.Box3().setFromObject(object);
+    const center = box.getCenter(new THREE.Vector3());
+    const scale = HEIGHT / (box.max.y - box.min.y);
     object.scale.multiplyScalar(scale);
-    object.position.set(object.position.x, BOTTOM - b.min.y * scale, object.position.z);
-
-    const maps = [front, back].map((source) => {
-      const t = source.clone();
-      t.flipY = false;
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 8;
-      t.needsUpdate = true;
-      return t;
-    });
-    const materials: Record<string, THREE.Material> = {
-      Print_Front: printMaterial(maps[0]),
-      Print_Back: printMaterial(maps[1]),
-      Acrylic: acrylicMaterial(),
-      Metal: new THREE.MeshStandardMaterial({ color: "#dfe2e8", metalness: 1, roughness: 0.16 }),
-    };
+    object.position.sub(center).multiplyScalar(scale);
     object.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
-      const m = materials[o.name];
-      if (m) o.material = m;
-      if (o.name === "Acrylic") o.renderOrder = 2;
+      [o.material].flat().forEach(prepare);
+      o.raycast = () => {}; // sentuhan dicek lewat kotak sederhana di Charm, bukan ratusan ribu segitiga
     });
-    return { object, materials: [...Object.values(materials), ...maps] };
-  }, [scene, front, back]);
-
-  useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
-
+    return object;
+  }, [scene]);
+  // Siapkan shader sebelum model tampil supaya tidak ada sentakan saat pertama terlihat.
+  useEffect(() => { void gl.compileAsync(object, camera, world); }, [gl, camera, world, object]);
   return <primitive object={object} dispose={null} />;
 }
 
-/** Bebaskan memori GPU dan cache saat halaman ditinggalkan. */
+/** Bebaskan cache saat halaman ditinggalkan. */
 export function releaseAssets(products: Product[]) {
-  for (const p of products) {
-    useGLTF.clear(p.model);
-    if (p.front) useTexture.clear([p.front, p.back ?? p.front]);
-  }
+  for (const p of products) useGLTF.clear([p.model, p.lite]);
 }

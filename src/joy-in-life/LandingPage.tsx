@@ -9,13 +9,14 @@ import { useSmoothScroll } from "./hooks/use-smooth-scroll";
 import { useWebGL } from "./hooks/use-webgl";
 import { ScrollTrigger, useGSAP } from "./lib/gsap";
 import { PRODUCTS } from "./lib/products";
-import { ui } from "./lib/ui-store";
+import { ui, useUi } from "./lib/ui-store";
 import { CallToAction } from "./sections/CallToAction";
 import { Collection } from "./sections/Collection";
 import { Gallery } from "./sections/Gallery";
 import { Hero } from "./sections/Hero";
 import { Reviews } from "./sections/Reviews";
 import { Specs } from "./sections/Specs";
+import { Viewer } from "./sections/Viewer";
 import { WhyUs } from "./sections/WhyUs";
 
 // Three.js dimuat terpisah supaya judul dan tombol tampil lebih dulu.
@@ -40,10 +41,14 @@ export function LandingPage() {
   const tall = useTall();
   const strong = useMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
   const webgl = useWebGL();
+  const idle = useUi((s) => s.idle);
   useSmoothScroll(!reduced);
 
   // Dibuat setelah semua bagian memasang pin-nya, jadi posisi scroll-nya sudah benar.
   useGSAP(() => createDirector(root.current!, { tall, reduced }), { dependencies: [tall, reduced], revertOnUpdate: true });
+
+  // Pengunjung yang meminta sedikit gerakan memulai putar otomatis sendiri.
+  useEffect(() => ui.set({ auto: !reduced }), [reduced]);
 
   useEffect(() => {
     let alive = true;
@@ -52,10 +57,10 @@ export function LandingPage() {
   }, []);
 
   return (
-    <div ref={root} className="joy" lang="en">
+    <div ref={root} className="joy" lang="id">
       <div className="joy-backdrop" aria-hidden />
       <SiteHeader />
-      <div className={webgl === false ? "absolute inset-0 z-10" : "joy-canvas"} aria-hidden>
+      <div className={webgl === false ? "absolute inset-0 z-10" : "joy-canvas"} data-idle={idle} aria-hidden>
         {webgl === false && <StillProduct />}
         {webgl && (
           <SceneBoundary fallback={<StillProduct />}>
@@ -67,7 +72,8 @@ export function LandingPage() {
         <Hero />
         <Specs />
         <Collection />
-        <Gallery flat={webgl === false} />
+        <Gallery />
+        <Viewer flat={webgl === false} />
         <WhyUs />
         <Reviews />
         <CallToAction />

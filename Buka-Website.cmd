@@ -13,8 +13,9 @@ if not exist node_modules\next (
   call npm install --no-audit --no-fund
   if errorlevel 1 ( echo Pemasangan gagal. Kirim tulisan di atas ke Claude. & pause & exit /b 1 )
 )
-if not exist .next\BUILD_ID (
-  echo Menyiapkan website...
+node scripts\perlu-build.mjs
+if errorlevel 1 (
+  echo Menyiapkan website, sekitar satu menit...
   call npm run build
   if errorlevel 1 ( echo Gagal menyiapkan website. Kirim tulisan di atas ke Claude. & pause & exit /b 1 )
 )

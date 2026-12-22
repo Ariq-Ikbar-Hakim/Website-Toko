@@ -25,14 +25,16 @@ const TAU = Math.PI * 2;
 
 function opening(tall: boolean): Shot {
   return tall
-    ? { camera: { x: 0, y: 0.3, z: 13 }, target: { x: 0, y: 0.3 }, product: { x: 0.15, y: -0.5, ry: -0.35, scale: 0.95 }, light: { x: 3, key: 1, accent: 0.5 } }
-    : { camera: { x: 0, y: 0.3, z: 10 }, target: { x: 0, y: 0.3 }, product: { x: 2.35, y: -0.35, ry: -0.4, scale: 1.1 }, light: { x: 3, key: 1, accent: 0.5 } };
+    ? { camera: { x: 0, y: 0.3, z: 13 }, target: { x: 0, y: 0.3 }, product: { x: 0.15, y: 0.3, ry: -0.15 - TAU, scale: 0.92 }, light: { x: 3, key: 1, accent: 0.5 } }
+    : { camera: { x: 0, y: 0.3, z: 10 }, target: { x: 0, y: 0.3 }, product: { x: 2.35, y: 0.3, ry: -0.15 - TAU, scale: 1 }, light: { x: 3, key: 1, accent: 0.5 } };
 }
 
 function acts(tall: boolean): Act[] {
   // Layar tegak: produk di atas, tulisan di bawah. Layar lebar: produk di kanan, tulisan di kiri.
   const close = tall ? { x: 0, y: 0.75 } : { x: 1.15, y: 0 };
   const z = (n: number) => (tall ? n * 1.45 : n);
+  // Arahkan kamera ke bagian produk pada ketinggian `part` (0 = tengah, 2,15 = puncak ring).
+  const at = (part: number) => part * 1.15 + (tall ? 0.15 : 0);
   return [
     {
       section: "#specs", start: "top bottom", end: "top top",
@@ -41,11 +43,11 @@ function acts(tall: boolean): Act[] {
     {
       section: "#specs", start: "top top", end: "bottom bottom",
       shots: [
-        { camera: { z: z(4.6) }, product: { ry: 1.12 }, light: { x: 4, accent: 1.4 } }, // tepi akrilik
-        { camera: { z: z(5.8) }, product: { ry: Math.PI + 0.15 }, light: { x: -2 } }, // sisi belakang
-        { camera: { z: z(5.2), y: -0.8 }, product: { ry: TAU - 0.35, rx: -0.12 }, light: { x: 3 } },
-        { camera: { z: z(3.9), y: 0.5 }, target: { y: 0.15 }, product: { ry: TAU + 0.55, rx: 0.1 }, light: { x: -5, key: 1.5 } }, // kilap permukaan
-        { camera: { z: z(4.4), y: tall ? 1.9 : 2.3 }, target: { y: tall ? 1.7 : 2.25 }, product: { ry: TAU - 0.3, rx: 0 }, light: { x: 3, key: 1.2 } }, // ring logam
+        { camera: { z: z(4.6), y: at(0.1) }, target: { y: at(0) }, product: { ry: 0.95 }, light: { x: 4, accent: 1.4 } }, // rantai logam
+        { camera: { z: z(4.4), y: at(-1.1) }, target: { y: at(-1.4) }, product: { ry: TAU - 0.45 }, light: { x: -2 } }, // warna liontin utama
+        { camera: { z: z(9.2), y: at(0) }, target: { y: at(0) }, product: { ry: TAU + 0.4 }, light: { x: 3 } }, // seluruh rangkaian
+        { camera: { z: z(4.3), y: at(0) }, target: { y: at(-0.35) }, product: { x: tall ? -0.35 : 0.75, ry: TAU - 0.1 }, light: { x: -5, key: 1.3 } }, // butiran mutiara
+        { camera: { z: z(5), y: at(1.4) }, target: { y: at(1.3) }, product: { ...close, ry: TAU + 0.35 }, light: { x: 3, key: 1.2 } }, // ring
         { camera: { z: z(4.4) } }, // tahan sebentar
       ],
     },
@@ -56,23 +58,27 @@ function acts(tall: boolean): Act[] {
     { section: "#collection", start: "top top", end: "bottom bottom", shots: [{ product: { y: 8.2 } }] },
     {
       section: "#gallery", start: "top bottom", end: "top top",
-      shots: [{ camera: { z: tall ? 15 : 11.5, y: tall ? 0 : 0.7 }, product: { x: 0, y: tall ? 0.4 : 0.1, ry: TAU * 2, scale: 0.9 }, light: { x: -3 }, css: { "--joy-glow": "rgba(255,92,92,.16)" }, ease: "power2.out" }],
+      shots: [{ camera: { z: tall ? 15 : 11.5, y: tall ? 0 : 0.7 }, product: { x: 0, y: tall ? 0.6 : 0, ry: TAU * 2, scale: 0.9 }, light: { x: -3 }, css: { "--joy-glow": "rgba(255,92,92,.16)" }, ease: "power2.out" }],
     },
     {
       section: "#gallery", start: "top top", end: "bottom bottom",
       shots: [
-        { spread: 1, light: { accent: 1.6, x: 3 }, ease: "power2.inOut" },
+        { spread: 1, light: { accent: 1.6, x: 3, key: 0.5 }, ease: "power2.inOut" },
         { light: { x: -3 } },
         { light: { x: 3 } },
       ],
     },
     {
+      section: "#putar", start: "top bottom", end: "top top",
+      shots: [{ spread: 0, camera: { z: tall ? 13 : 9, y: 0 }, product: { x: tall ? 0 : 1.2, y: tall ? 0.3 : 0.56, ry: TAU * 2, scale: tall ? 0.64 : 0.7 }, light: { x: 3, key: 0.7, accent: 0.4 }, css: { "--joy-glow": "rgba(255,255,255,.08)" } }],
+    },
+    {
       section: "#why", start: "top bottom", end: "top top",
-      shots: [{ spread: 0, camera: { z: tall ? 14 : 9, y: 0 }, product: { x: tall ? 2.15 : 2.3, y: tall ? 0.6 : -0.3, ry: TAU * 2.5, scale: tall ? 0.62 : 1.05 }, light: { x: 3, accent: 0.8 }, css: { "--joy-glow": "rgba(255,255,255,.10)" } }],
+      shots: [{ camera: { z: tall ? 14 : 9, y: 0 }, product: { x: tall ? 2.15 : 2.3, y: tall ? 1.15 : 0, ry: TAU * 2.5, scale: tall ? 0.62 : 0.95 }, light: { x: 3, key: 1, accent: 0.8 }, css: { "--joy-glow": "rgba(255,255,255,.10)" } }],
     },
     {
       section: "#why", start: "top top", end: "bottom bottom",
-      shots: [{ product: { ry: TAU * 3.4, y: tall ? 0.2 : -0.1 }, light: { x: -3 } }],
+      shots: [{ product: { ry: TAU * 3.4, y: tall ? 0.75 : 0.1 }, light: { x: -3 } }],
     },
     {
       section: "#reviews", start: "top bottom", end: "center center",
@@ -83,7 +89,7 @@ function acts(tall: boolean): Act[] {
       shots: [{
         wall: 0, shadow: 1,
         camera: { z: tall ? 13 : 9, y: tall ? 1.4 : 1.7 }, target: { y: 0.2 },
-        product: { x: tall ? 0 : 2.3, y: tall ? 1.05 : -0.05, ry: TAU * 5 - 0.3, scale: tall ? 0.95 : 1.2 },
+        product: { x: tall ? 0 : 2.3, y: tall ? 1.75 : 0.3, ry: TAU * 5 - 0.15, scale: tall ? 0.8 : 0.92 },
         light: { x: 3, key: 1.15, accent: 0 },
         css: { "--joy-bg": "#ff5c5c", "--joy-fg": "#050505", "--joy-glow": "rgba(255,255,255,.34)" },
       }],
@@ -134,7 +140,10 @@ export function createDirector(root: HTMLElement, { tall, reduced }: { tall: boo
     if (time > 0.05) ui.set({ loadAll: true });
     const g = list.findIndex((a) => a.section === "#gallery" && a.start === "top top");
     const open = progress[g] > 0.3 && progress[g + 1] < 0.12;
-    ui.set(open ? { galleryOpen: true } : { galleryOpen: false, hovered: null, selected: null });
+    ui.set(open ? { galleryOpen: true } : { galleryOpen: false, hovered: null });
+    ui.set({ viewing: progress[g + 1] > 0.55 && progress[g + 2] < 0.4 });
+    const c = list.findIndex((a) => a.section === "#collection" && a.start === "top top");
+    ui.set({ idle: progress[c] > 0.08 && progress[c] < 0.96 });
   };
   const triggers = list.map((act, i) =>
     ScrollTrigger.create({

@@ -8,9 +8,9 @@ export const createStage = () => ({
   camera: { x: 0, y: 0.3, z: 10 },
   target: { x: 0, y: 0.3, z: 0 },
   product: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, scale: 1 },
-  /** 0 = satu gantungan, 1 = meledak menjadi enam yang mengorbit. */
+  /** 0 = satu gantungan, 1 = semua gantungan menyebar dan mengorbit. */
   spread: 0,
-  /** 0..1: enam gantungan melayang berjajar di belakang kartu ulasan. */
+  /** 0..1: semua gantungan melayang berjajar di belakang kartu ulasan. */
   wall: 0,
   light: { x: 3, key: 1, accent: 0.4 },
   shadow: 0,

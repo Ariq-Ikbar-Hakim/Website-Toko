@@ -21,8 +21,8 @@ const zen = localFont({
   variable: "--font-zen",
 });
 
-const title = "Joy In Life | Premium Acrylic Keychains";
-const description = "Clear, glossy acrylic keychains printed on both sides, with a solid metal ring. Shop the collection on Shopee.";
+const title = "Joy In Life | Gantungan Kunci Premium";
+const description = "Gantungan kunci logam warna-warni dengan hiasan ceri, kucing, bunga, kupu-kupu, dan laut. Lihat koleksinya dalam 3D, lalu belanja di Shopee.";
 
 export const metadata: Metadata = {
   title: { absolute: title },

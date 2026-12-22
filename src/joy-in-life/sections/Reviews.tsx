@@ -9,7 +9,7 @@ function Card({ review }: { review: Review }) {
       <blockquote className="text-[1.15rem] leading-relaxed font-medium">{review.text}</blockquote>
       <figcaption className="mt-7 flex items-end justify-between gap-4 text-[0.95rem]">
         <span><span className="block font-bold">{review.name}</span><span className="text-(--joy-soft)">{review.product}</span></span>
-        {review.sample && <span className="rounded-full border border-(--joy-accent) px-3 py-1 text-sm text-(--joy-accent)">Sample</span>}
+        {review.sample && <span className="rounded-full border border-(--joy-accent) px-3 py-1 text-sm text-(--joy-accent)">Contoh</span>}
       </figcaption>
     </figure>
   );
@@ -35,7 +35,7 @@ export function Reviews() {
   }, { scope: root });
   return (
     <section ref={root} id="reviews" aria-labelledby="reviews-title" className="joy-layer flex min-h-svh flex-col justify-center overflow-x-clip py-[14svh]">
-      <h2 id="reviews-title" className="joy-display joy-h2 max-w-[12ch] px-(--gutter)">From our customers</h2>
+      <h2 id="reviews-title" className="joy-display joy-h2 max-w-[12ch] px-(--gutter)">Kata pembeli kami</h2>
       <div className="mt-[8svh] space-y-5">
         <div data-row><Row items={REVIEWS.slice(0, 3)} speed="52s" /></div>
         <div data-row><Row items={REVIEWS.slice(3)} speed="64s" reverse /></div>

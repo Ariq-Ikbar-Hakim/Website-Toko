@@ -25,8 +25,8 @@ export function Hero() {
         <span className="-mb-[.2em] block overflow-hidden pt-[.06em] pb-[.22em]" aria-hidden><span data-line className="block">LIFE</span></span>
       </h1>
       <div data-foot className="joy-layer flex flex-wrap items-center gap-x-10 gap-y-5">
-        <p data-after className="text-[clamp(1.15rem,1.9vw,1.75rem)] font-medium">Premium Acrylic Keychains</p>
-        <div data-after><a href="#collection" className="joy-btn joy-btn-light">Explore Collection <ArrowIcon /></a></div>
+        <p data-after className="text-[clamp(1.15rem,1.9vw,1.75rem)] font-medium">Gantungan Kunci Premium</p>
+        <div data-after><a href="#collection" className="joy-btn joy-btn-light">Jelajahi Koleksi <ArrowIcon /></a></div>
       </div>
     </section>
   );

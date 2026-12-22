@@ -7,7 +7,7 @@ export function StoreButton({ store, variant, label, className = "" }: { store: 
     <a href={s.href} target="_blank" rel="noopener noreferrer" className={`joy-btn joy-btn-${variant} ${className}`}>
       {label ?? s.label}
       <ArrowIcon external />
-      <span className="sr-only">(opens in a new tab)</span>
+      <span className="sr-only">(membuka tab baru)</span>
     </a>
   );
 }
