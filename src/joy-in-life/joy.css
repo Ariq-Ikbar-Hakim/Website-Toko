@@ -1,0 +1,84 @@
+/* Landing page Joy In Life. Semua gaya dibatasi di dalam .joy supaya tidak memengaruhi toko utama. */
+body:has(.joy) { background: #050505; }
+.joy {
+  --joy-bg: #050505;
+  --joy-fg: #ffffff;
+  --joy-soft: #bdbdbd;
+  --joy-accent: #ff5c5c;
+  --joy-glass: rgba(255, 255, 255, 0.08);
+  --joy-glow: rgba(255, 255, 255, 0.13);
+  --gutter: clamp(20px, 4vw, 72px);
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  color: var(--joy-fg);
+  color-scheme: dark;
+  font-family: var(--font-zen), sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.joy ::selection { background: var(--joy-accent); color: #050505; }
+.joy :focus-visible { outline: 2px solid var(--joy-fg); outline-offset: 4px; }
+
+/* Urutan lapisan: latar (-1) < judul hero (0) < kanvas 3D (10) < isi (20) < navigasi (30) */
+.joy-backdrop { position: fixed; inset: 0; z-index: -1; background: var(--joy-bg); }
+.joy-backdrop::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(60vmax 60vmax at var(--gx, 68%) 38%, var(--joy-glow), transparent 68%);
+}
+.joy-canvas { position: fixed; inset: 0; height: 100lvh; z-index: 10; pointer-events: none; }
+/* Isi yang lewat di bawah navigasi memudar, jadi tidak bertabrakan dengan tulisannya. */
+.joy-header::before {
+  content: ""; position: absolute; inset: 0 0 -28px; z-index: -1;
+  background: linear-gradient(var(--joy-bg) 25%, transparent);
+  opacity: 0.85;
+}
+.joy-layer { position: relative; z-index: 20; }
+
+.joy-display { font-family: var(--font-kaisei), serif; font-weight: 700; letter-spacing: -0.02em; line-height: 1; text-wrap: balance; }
+.joy-hero-title { font-size: min(17.5vw, 35svh); font-weight: 800; line-height: 0.92; letter-spacing: -0.035em; }
+.joy-h2 { font-size: clamp(2.4rem, 5.6vw, 5.6rem); }
+.joy-body { font-size: clamp(1rem, 1.15vw, 1.2rem); line-height: 1.65; color: var(--joy-soft); text-wrap: pretty; }
+.joy-glass { background: var(--joy-glass); border: 1px solid rgba(255, 255, 255, 0.12); }
+
+.joy-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.75em;
+  min-height: 52px; padding: 0 1.7em; border-radius: 999px;
+  font-weight: 700; font-size: 1rem; cursor: pointer; white-space: nowrap;
+  transition: background-color 0.3s, color 0.3s, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.joy-btn:active { transform: scale(0.97); }
+.joy-btn svg { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.joy-btn-light { background: #fff; color: #050505; }
+.joy-btn-dark { background: #050505; color: #fff; }
+.joy-btn-line { border: 2px solid #050505; color: #050505; }
+@media (hover: hover) {
+  .joy-btn:hover svg { transform: translate(3px, 0); }
+  .joy-btn-light:hover { background: var(--joy-accent); }
+  .joy-btn-dark:hover { background: #2a0b0b; }
+  .joy-btn-line:hover { background: #050505; color: #fff; }
+}
+
+/* Kartu koleksi: miring mengikuti kursor, produk sedikit terangkat dari kartunya. */
+.joy-tilt { transform-style: preserve-3d; }
+.joy-tilt-lift { transform: translateZ(46px); }
+
+/* Rantai bola logam di linimasa. */
+.joy-chain {
+  width: 10px;
+  background: radial-gradient(circle at 38% 32%, #fff 0 12%, #b9bcc4 38%, #4b4d55 78%, transparent 82%) 0 0 / 10px 11px repeat-y;
+}
+
+.joy-marquee { display: flex; width: max-content; animation: joy-marquee var(--speed, 60s) linear infinite; }
+.joy-marquee[data-reverse="true"] { animation-direction: reverse; }
+.joy-marquee-row:hover .joy-marquee, .joy-marquee-row:focus-within .joy-marquee { animation-play-state: paused; }
+@keyframes joy-marquee { to { transform: translate3d(-50%, 0, 0); } }
+.joy-review {
+  background: linear-gradient(var(--joy-glass), var(--joy-glass)), rgba(5, 5, 5, 0.42); border: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(20px) saturate(150%) brightness(0.7); backdrop-filter: blur(20px) saturate(150%) brightness(0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .joy-marquee { animation: none; }
+  .joy-marquee > [aria-hidden] { display: none; }
+  .joy-marquee-row { overflow-x: auto; }
+}
