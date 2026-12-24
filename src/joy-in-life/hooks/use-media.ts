@@ -10,5 +10,7 @@ export function useMedia(query: string, serverValue = false) {
 }
 
 export const useReducedMotion = () => useMedia("(prefers-reduced-motion: reduce)");
+/** HP dan tablet kecil: susunan sederhana tanpa adegan yang mengikuti guliran. Sama dengan batas `lg` di Tailwind. */
+export const useCompact = () => useMedia("(max-width: 1023px)");
 /** Layar tegak (HP dan tablet berdiri) memakai komposisi kamera sendiri. */
 export const useTall = () => useMedia("(max-aspect-ratio: 1/1)");

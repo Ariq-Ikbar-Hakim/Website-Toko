@@ -40,7 +40,7 @@ export function GoldChain({ stops: selector }: { stops: string }) {
     if (!list) return;
     const measure = () => {
       const tags = [...list.querySelectorAll<HTMLElement>(selector)];
-      if (!tags.length) return;
+      if (!tags[0]?.offsetParent) return; // belum atau sudah tidak tampil di halaman
       const middle = (el: HTMLElement) => el.offsetTop + el.offsetHeight / 2;
       setLinks(layLinks(tags[0].offsetWidth / 2, tags.map((el) => middle(el) + (el.offsetParent === list ? 0 : (el.offsetParent as HTMLElement).offsetTop))));
     };

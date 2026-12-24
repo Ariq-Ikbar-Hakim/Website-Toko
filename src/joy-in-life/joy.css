@@ -25,6 +25,10 @@ body:has(.joy) { background: #050505; }
   content: ""; position: absolute; inset: 0;
   background: radial-gradient(60vmax 60vmax at var(--gx, 68%) 38%, var(--joy-glow), transparent 68%);
 }
+/* Tepi kanvas memudar supaya kilau di sekitar produk tidak terpotong lurus. */
+.joy-viewer-canvas { mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent); }
+/* Lebih terang daripada halaman utama supaya gantungan hitam dan tali gelap tetap terlihat. */
+.joy-backdrop-viewer { --gx: 70%; --joy-glow: rgba(255, 255, 255, 0.24); }
 .joy-canvas { position: fixed; inset: 0; height: 100lvh; z-index: 10; pointer-events: none; transition: opacity 0.4s; }
 .joy-canvas[data-idle="true"] { opacity: 0; }
 /* Isi yang lewat di bawah navigasi memudar, jadi tidak bertabrakan dengan tulisannya. */
@@ -50,13 +54,25 @@ body:has(.joy) { background: #050505; }
 .joy-btn:active { transform: scale(0.97); }
 .joy-btn svg { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .joy-btn-light { background: #fff; color: #050505; }
+.joy-btn-glass { background: var(--joy-glass); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; }
 .joy-btn-dark { background: #050505; color: #fff; }
 .joy-btn-line { border: 2px solid #050505; color: #050505; }
 @media (hover: hover) {
   .joy-btn:hover svg { transform: translate(3px, 0); }
   .joy-btn-light:hover { background: var(--joy-accent); }
+  .joy-btn-glass:hover { background: #fff; color: #050505; }
   .joy-btn-dark:hover { background: #2a0b0b; }
   .joy-btn-line:hover { background: #050505; color: #fff; }
+}
+
+/* HP dan tablet kecil: latar tetap gelap sampai akhir, jadi tombol di bagian penutup dibalik warnanya. */
+@media (max-width: 1023px) {
+  .joy-backdrop { --gx: 50%; }
+  .joy-hero-title { font-size: min(13.6vw, 15svh); text-wrap: nowrap; }
+  .joy-h2 { font-size: clamp(2rem, 8.5vw, 3rem); }
+  .joy > main > section { scroll-margin-top: 44px; }
+  #buy .joy-btn-dark { background: #fff; color: #050505; }
+  #buy .joy-btn-line { border: 1px solid rgba(255, 255, 255, 0.3); background: var(--joy-glass); color: #fff; }
 }
 
 /* Kartu koleksi: miring mengikuti kursor, produk sedikit terangkat dari kartunya. */
@@ -78,5 +94,32 @@ body:has(.joy) { background: #050505; }
   .joy-marquee > [aria-hidden] { display: none; }
   .joy-marquee-row { overflow-x: auto; }
 }
+@media (max-width: 1023px) {
+  /* Deretan yang digeser dengan jari; geserannya bawaan browser. */
+  .joy-swipe, .joy-reviews { scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .joy-reviews { display: flex; overflow-x: auto; padding-inline: var(--gutter); }
+  .joy-marquee-row { overflow: visible; }
+  .joy-marquee { animation: none; }
+  .joy-marquee > [aria-hidden], .joy-marquee > * > [aria-hidden] { display: none; }
+}
 .joy-strip { scrollbar-width: none; }
 .joy-strip::-webkit-scrollbar { display: none; }
+
+/* Lihat 3D di HP: semuanya muat di satu layar, modelnya mendapat ruang yang tersisa. */
+@media (max-width: 1023px) {
+  .joy-viewer {
+    display: grid; height: 100svh; min-height: 540px;
+    grid-template: "tabs" auto "model" minmax(0, 1fr) "title" auto "pick" auto / minmax(0, 1fr);
+  }
+  .joy-viewer-tabs { grid-area: tabs; }
+  .joy-viewer-model { grid-area: model; }
+  .joy-viewer-title { grid-area: title; }
+  .joy-viewer-pick { grid-area: pick; }
+}
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 560px) {
+  .joy-viewer {
+    min-height: 330px; column-gap: 24px;
+    grid-template: "model tabs" auto "model title" minmax(0, 1fr) "model pick" auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .joy-viewer-title { align-self: center; }
+}

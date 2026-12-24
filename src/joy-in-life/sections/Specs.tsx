@@ -1,13 +1,13 @@
 "use client";
 import { useRef } from "react";
 import { SPECS } from "../lib/content";
-import { gsap, useGSAP } from "../lib/gsap";
+import { gsap, useGSAP, WIDE } from "../lib/gsap";
 
-/** Dipaku di layar; tiap spesifikasi punya sudut kamera sendiri (lihat animations/director.ts). */
+/** Layar lebar: dipaku di layar; tiap spesifikasi punya sudut kamera sendiri (lihat animations/director.ts). HP: daftar biasa. */
 export function Specs() {
   const root = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
-  useGSAP(() => {
+  useGSAP(() => void gsap.matchMedia().add(WIDE, () => {
     const items = gsap.utils.toArray<HTMLElement>("[data-spec]");
     const texts = gsap.utils.toArray<HTMLElement>("[data-spec-text]");
     const marks = gsap.utils.toArray<HTMLElement>("[data-mark]");
@@ -31,12 +31,20 @@ export function Specs() {
     gsap.set(list, { yPercent: rest(0) });
     for (let i = 1; i < items.length; i++) tl.to(list, { yPercent: rest(i), duration: 0.5, ease: "power2.inOut" }, i - 0.1);
     tl.to({}, { duration: 0.6 });
-  }, { scope: root });
+  }), { scope: root });
 
   return (
     <section ref={root} id="specs" aria-labelledby="specs-title" className="joy-layer">
-      <div ref={pin} className="flex h-svh flex-col justify-end px-(--gutter) pb-[max(36px,9svh)]">
-        <h2 id="specs-title" className="sr-only">Detail gantungan kunci</h2>
+      <h2 id="specs-title" className="sr-only">Detail gantungan kunci</h2>
+      <dl className="px-(--gutter) py-10 sm:grid sm:grid-cols-2 sm:gap-x-10 lg:hidden">
+        {SPECS.map((s) => (
+          <div key={s.title} className="border-t border-white/12 py-5">
+            <dt className="joy-display text-[1.35rem]">{s.title}</dt>
+            <dd className="joy-body mt-2">{s.text}</dd>
+          </div>
+        ))}
+      </dl>
+      <div ref={pin} className="flex h-svh max-lg:hidden flex-col justify-end px-(--gutter) pb-[max(36px,9svh)]">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(5,5,5,.96)_34%,transparent_68%)] lg:bg-[linear-gradient(100deg,rgba(5,5,5,.88)_18%,transparent_58%)]" />
         <ul data-list className="joy-display text-[clamp(1.7rem,min(4.3vw,7.4svh),4.6rem)] leading-[1.1]">
           {SPECS.map((s) => (

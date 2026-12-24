@@ -22,10 +22,10 @@ export type Review = { name: string; text: string; product: string; sample?: boo
  * Selama `sample` masih true, kartu menampilkan label "Contoh".
  */
 export const REVIEWS: Review[] = [
-  { name: "Nama pembeli", text: "Cerinya mengilap sekali. Di tas malah lebih cantik daripada di foto.", product: "Ceri Merah", sample: true },
-  { name: "Nama pembeli", text: "Kucingnya lucu dan warna bunganya lembut. Suka banget.", product: "Kucing Sakura", sample: true },
-  { name: "Nama pembeli", text: "Dikemas rapi dan ringnya terasa kokoh. Sudah mengincar yang berikutnya.", product: "Harta Laut", sample: true },
-  { name: "Nama pembeli", text: "Beli satu untuk saya, satu untuk adik. Sekarang kami ingin semuanya.", product: "Kucing Bunga", sample: true },
-  { name: "Nama pembeli", text: "Lebahnya menggemaskan, warnanya bikin kunci saya gampang dicari.", product: "Bunga Matahari & Lebah", sample: true },
-  { name: "Nama pembeli", text: "Warnanya cerah dan detailnya rapi. Puas dengan hasilnya.", product: "Kupu-\u2060Kupu Tulip", sample: true },
+  { name: "Nama pembeli", text: "Cerinya mengilap sekali. Di tas malah lebih cantik daripada di foto.", product: "Bagcharm Red Cherry", sample: true },
+  { name: "Nama pembeli", text: "Kucingnya lucu dan warna bunganya lembut. Suka banget.", product: "Bagcharm Cats", sample: true },
+  { name: "Nama pembeli", text: "Dikemas rapi dan ringnya terasa kokoh. Sudah mengincar yang berikutnya.", product: "Bagcharm Seaworld", sample: true },
+  { name: "Nama pembeli", text: "Beli satu untuk saya, satu untuk adik. Sekarang kami ingin semuanya.", product: "Bagcharm Cat Pearl", sample: true },
+  { name: "Nama pembeli", text: "Lebahnya menggemaskan, warnanya bikin kunci saya gampang dicari.", product: "Bagcharm Honey Bee", sample: true },
+  { name: "Nama pembeli", text: "Warnanya cerah dan detailnya rapi. Puas dengan hasilnya.", product: "Bagcharm Butterfly", sample: true },
 ];

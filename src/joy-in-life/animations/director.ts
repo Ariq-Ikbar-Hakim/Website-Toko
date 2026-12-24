@@ -69,12 +69,8 @@ function acts(tall: boolean): Act[] {
       ],
     },
     {
-      section: "#putar", start: "top bottom", end: "top top",
-      shots: [{ spread: 0, camera: { z: tall ? 13 : 9, y: 0 }, product: { x: tall ? 0 : 1.2, y: tall ? 0.3 : 0.56, ry: TAU * 2, scale: tall ? 0.64 : 0.7 }, light: { x: 3, key: 0.7, accent: 0.4 }, css: { "--joy-glow": "rgba(255,255,255,.08)" } }],
-    },
-    {
       section: "#why", start: "top bottom", end: "top top",
-      shots: [{ camera: { z: tall ? 14 : 9, y: 0 }, product: { x: tall ? 2.15 : 2.3, y: tall ? 1.15 : 0, ry: TAU * 2.5, scale: tall ? 0.62 : 0.95 }, light: { x: 3, key: 1, accent: 0.8 }, css: { "--joy-glow": "rgba(255,255,255,.10)" } }],
+      shots: [{ spread: 0, camera: { z: tall ? 14 : 9, y: 0 }, product: { x: tall ? 2.15 : 2.3, y: tall ? 1.15 : 0, ry: TAU * 2.5, scale: tall ? 0.62 : 0.95 }, light: { x: 3, key: 1, accent: 0.8 }, css: { "--joy-glow": "rgba(255,255,255,.10)" } }],
     },
     {
       section: "#why", start: "top top", end: "bottom bottom",
@@ -137,11 +133,9 @@ export function createDirector(root: HTMLElement, { tall, reduced }: { tall: boo
     const time = progress.reduce((a, b) => a + b, 0);
     if (reduced || !settled) tl.time(time);
     else gsap.to(tl, { time, duration: 0.7, ease: "power3.out", overwrite: true });
-    if (time > 0.05) ui.set({ loadAll: true });
     const g = list.findIndex((a) => a.section === "#gallery" && a.start === "top top");
     const open = progress[g] > 0.3 && progress[g + 1] < 0.12;
     ui.set(open ? { galleryOpen: true } : { galleryOpen: false, hovered: null });
-    ui.set({ viewing: progress[g + 1] > 0.55 && progress[g + 2] < 0.4 });
     const c = list.findIndex((a) => a.section === "#collection" && a.start === "top top");
     ui.set({ idle: progress[c] > 0.08 && progress[c] < 0.96 });
   };

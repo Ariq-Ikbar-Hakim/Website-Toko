@@ -24,6 +24,13 @@ export const input = { scrollVelocity: 0 };
 
 export const scroller: { lenis: Lenis | null } = { lenis: null };
 
+/** Langsung ke posisi itu tanpa animasi. */
+export function jumpTo(y: number) {
+  scroller.lenis?.resize();
+  if (scroller.lenis) scroller.lenis.scrollTo(y, { immediate: true, force: true });
+  else window.scrollTo({ top: y, behavior: "instant" });
+}
+
 export function scrollToY(y: number, onComplete?: () => void) {
   if (scroller.lenis) scroller.lenis.scrollTo(y, { duration: 1.6, onComplete });
   else {

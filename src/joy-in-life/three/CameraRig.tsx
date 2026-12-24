@@ -3,7 +3,6 @@ import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { stage } from "../lib/stage";
-import { stepView, view } from "../lib/view";
 
 /** Kamera mengejar pose dari GSAP dengan redaman, ditambah paralaks halus dari mouse. */
 export function CameraRig({ reduced }: { reduced: boolean }) {
@@ -12,8 +11,7 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
     const dt = Math.min(delta, 1 / 20);
     const k = reduced ? 60 : 6;
     const { damp } = THREE.MathUtils;
-    stepView(dt);
-    const sway = reduced ? 0 : 1 - view.on;
+    const sway = reduced ? 0 : 1;
     camera.position.set(
       damp(camera.position.x, stage.camera.x + pointer.x * 0.35 * sway, k, dt),
       damp(camera.position.y, stage.camera.y + pointer.y * 0.2 * sway, k, dt),

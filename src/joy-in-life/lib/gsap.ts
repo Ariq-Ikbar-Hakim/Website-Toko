@@ -8,4 +8,7 @@ if (typeof window !== "undefined") {
   ScrollTrigger.config({ ignoreMobileResize: true });
 }
 
+/** Animasi yang mengikuti guliran hanya untuk layar lebar; di HP halamannya bergulir biasa. */
+export const WIDE = "(min-width: 1024px)";
+
 export { gsap, ScrollTrigger, useGSAP };

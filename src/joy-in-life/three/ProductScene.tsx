@@ -1,20 +1,18 @@
 "use client";
-import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, PerformanceMonitor, useGLTF } from "@react-three/drei";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useFrame } from "@react-three/fiber";
+import { ContactShadows, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { PRODUCTS } from "../lib/products";
+import { GALLERY } from "../lib/products";
 import { stage } from "../lib/stage";
 import { useUi } from "../lib/ui-store";
 import { CameraRig } from "./CameraRig";
 import { Charm } from "./Charm";
-import { Effects } from "./Effects";
 import { DRACO_PATH, HEIGHT, releaseAssets } from "./KeychainModel";
-import { Lighting } from "./Lighting";
-import { Particles } from "./Particles";
+import { SceneCanvas } from "./SceneCanvas";
 import { releaseGlow } from "./textures";
 
-useGLTF.preload(PRODUCTS[0].model, DRACO_PATH);
+useGLTF.preload(GALLERY[0].look.model, DRACO_PATH);
 
 /** Bayangan kontak di lantai bawah produk; hanya digambar saat latarnya cukup terang untuk menampakkannya. */
 function FloorShadow({ tall }: { tall: boolean }) {
@@ -29,58 +27,27 @@ function FloorShadow({ tall }: { tall: boolean }) {
   return <group ref={ref}>{active && <ContactShadows opacity={tall ? 0.5 : 1} scale={7} blur={1.5} far={2.4} resolution={256} color="#4d0f0f" />}</group>;
 }
 
-type Props = { eventSource: RefObject<HTMLElement | null>; tall: boolean; reduced: boolean; strong: boolean };
+type Props = { eventSource: RefObject<HTMLElement | null>; tall: boolean; reduced: boolean; strong: boolean; onOpen: (index: number) => void };
 
-/** Titik gambar per frame untuk tiap tingkat kualitas, jadi layar besar tidak otomatis lebih berat. */
-const PIXELS = [1.1e6, 1.9e6, 3e6];
-const SAMPLES = [0, 2, 4];
-
-/** Ketajaman kanvas mengikuti ukuran layar dan kemampuan perangkat. */
-function useResolution(level: number) {
-  const [area, setArea] = useState(() => window.innerWidth * window.innerHeight);
-  useEffect(() => {
-    const measure = () => setArea(window.innerWidth * window.innerHeight);
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+/** Satu kanvas tetap di belakang seluruh halaman utama; semua bagian berbagi adegan ini. */
+export default function ProductScene({ eventSource, tall, reduced, strong, onOpen }: Props) {
+  // Gantungan disiapkan satu per satu setelah yang utama tampil, jadi tidak ada sendatan saat digulir ke galeri.
+  const [mounted, setMounted] = useState(1);
+  const onWarm = useCallback((index: number) => {
+    if (index === 0) GALLERY.slice(1).forEach((item) => useGLTF.preload(item.look.lite, DRACO_PATH));
+    setMounted((n) => Math.max(n, index + 2));
   }, []);
-  const wanted = Math.round(Math.sqrt(PIXELS[level] / area) * 4) / 4;
-  return Math.max(0.75, Math.min(wanted, 2, window.devicePixelRatio));
-}
-
-/** Satu kanvas tetap di belakang seluruh halaman; semua bagian berbagi adegan ini. */
-export default function ProductScene({ eventSource, tall, reduced, strong }: Props) {
-  const loadAll = useUi((s) => s.loadAll);
   const idle = useUi((s) => s.idle);
-  const [level, setLevel] = useState(1); // mulai ringan; naik hanya kalau perangkatnya sanggup
-  const dpr = useResolution(level);
-  const lower = () => setLevel((l) => Math.max(0, l - 1));
 
-  useEffect(() => () => { releaseAssets(PRODUCTS); releaseGlow(); }, []);
+  useEffect(() => () => { releaseAssets(); releaseGlow(); }, []);
 
   return (
-    <Canvas
-      eventSource={eventSource as RefObject<HTMLElement>}
-      eventPrefix="client"
-      dpr={dpr}
-      frameloop={idle ? "never" : "always"}
-      camera={{ fov: 30, near: 0.1, far: 40, position: [0, 0.3, tall ? 13 : 10] }}
-      gl={{ alpha: true, antialias: false, stencil: false, powerPreference: "high-performance" }}
-      aria-hidden
-    >
-      <PerformanceMonitor
-        bounds={(hz) => (hz > 100 ? [55, 90] : [45, 57])} flipflops={2}
-        onDecline={lower} onFallback={lower} onIncline={() => setLevel((l) => Math.min(strong ? 2 : 1, l + 1))}
-      />
+    <SceneCanvas eventSource={eventSource} distance={tall ? 13 : 10} reduced={reduced} strong={strong} idle={idle && mounted > GALLERY.length}>
       <CameraRig reduced={reduced} />
-      <Particles count={strong ? 110 : 60} reduced={reduced} />
-      <Suspense fallback={null}>
-        <Lighting reduced={reduced} />
-      </Suspense>
-      {PRODUCTS.map((p, i) => (i === 0 || loadAll) && (
-        <Charm key={p.id} product={p} index={i} count={PRODUCTS.length} tall={tall} reduced={reduced} />
+      {GALLERY.slice(0, mounted).map((item, i) => (
+        <Charm key={item.look.id} look={item.look} index={i} count={GALLERY.length} tall={tall} reduced={reduced} onOpen={onOpen} onWarm={onWarm} />
       ))}
       <FloorShadow tall={tall} />
-      <Effects samples={SAMPLES[level]} />
-    </Canvas>
+    </SceneCanvas>
   );
 }
